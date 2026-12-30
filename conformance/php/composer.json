@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-go-state-machine-conformance",
+    "description": "The PHP oracle for laravel-go-state-machine's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "symfony/workflow": "v8.2.2"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
