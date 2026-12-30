@@ -3,7 +3,6 @@ package statemachine
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"maps"
 	"os"
@@ -159,7 +158,7 @@ func compare(t *testing.T, c scenario, seed int) {
 			t.Fatal(err)
 		}
 		if got != c.Dumps[i] {
-			t.Fatal(fmt.Sprintf("seed %d %s\n%s\nwant\n%s", seed, f, got, c.Dumps[i]))
+			t.Fatalf("seed %d %s\n%s\nwant\n%s", seed, f, got, c.Dumps[i])
 		}
 	}
 }

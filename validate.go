@@ -12,34 +12,34 @@ func (d Definition) Validate(name string, single, machine bool) error {
 	for _, t := range d.Transitions {
 		if machine {
 			if len(t.To) != 1 {
-				return fmt.Errorf("A transition in StateMachine can only have one output. But the transition \"%s\" in StateMachine \"%s\" has %d outputs.", t.Name, name, len(t.To))
+				return diagnostic("A transition in StateMachine can only have one output. But the transition \"%s\" in StateMachine \"%s\" has %d outputs.", t.Name, name, len(t.To))
 			}
 			for _, a := range t.From {
 				if a.Weight > 1 {
-					return fmt.Errorf("A transition in StateMachine can only have arc with weight equals to one. But the transition \"%s\" in StateMachine \"%s\" has an arc from \"%s\" to the transition with a weight equals to %d.", t.Name, name, a.Place, a.Weight)
+					return diagnostic("A transition in StateMachine can only have arc with weight equals to one. But the transition \"%s\" in StateMachine \"%s\" has an arc from \"%s\" to the transition with a weight equals to %d.", t.Name, name, a.Place, a.Weight)
 				}
 			}
 			if len(t.From) != 1 {
-				return fmt.Errorf("A transition in StateMachine can only have one input. But the transition \"%s\" in StateMachine \"%s\" has %d inputs.", t.Name, name, len(t.From))
+				return diagnostic("A transition in StateMachine can only have one input. But the transition \"%s\" in StateMachine \"%s\" has %d inputs.", t.Name, name, len(t.From))
 			}
 			if a := t.To[0]; a.Weight != 1 {
-				return fmt.Errorf("A transition in StateMachine can only have arc with weight equals to one. But the transition \"%s\" in StateMachine \"%s\" has an arc from the transition to \"%s\" with a weight equals to %d.", t.Name, name, a.Place, a.Weight)
+				return diagnostic("A transition in StateMachine can only have arc with weight equals to one. But the transition \"%s\" in StateMachine \"%s\" has an arc from the transition to \"%s\" with a weight equals to %d.", t.Name, name, a.Place, a.Weight)
 			}
 		}
 		for _, a := range t.From {
 			k := [2]string{a.Place, t.Name}
 			if seen[k] {
 				if machine {
-					return fmt.Errorf("A transition from a place/state must have an unique name. Multiple transitions named \"%s\" from place/state \"%s\" were found on StateMachine \"%s\".", t.Name, a.Place, name)
+					return diagnostic("A transition from a place/state must have an unique name. Multiple transitions named \"%s\" from place/state \"%s\" were found on StateMachine \"%s\".", t.Name, a.Place, name)
 				}
-				return fmt.Errorf("All transitions for a place must have an unique name. Multiple transitions named \"%s\" where found for place \"%s\" in workflow \"%s\".", t.Name, a.Place, name)
+				return diagnostic("All transitions for a place must have an unique name. Multiple transitions named \"%s\" where found for place \"%s\" in workflow \"%s\".", t.Name, a.Place, name)
 			}
 			seen[k] = true
 		}
 	}
 	if machine {
 		if len(d.Initial) > 1 {
-			return fmt.Errorf("The state machine \"%s\" cannot store many places. But the definition has %d initial places. Only one is supported.", name, len(d.Initial))
+			return diagnostic("The state machine \"%s\" cannot store many places. But the definition has %d initial places. Only one is supported.", name, len(d.Initial))
 		}
 		return nil
 	}
@@ -48,21 +48,21 @@ func (d Definition) Validate(name string, single, machine bool) error {
 	}
 	for _, t := range d.Transitions {
 		if len(t.To) > 1 {
-			return fmt.Errorf("The marking store of workflow \"%s\" cannot store many places. But the transition \"%s\" has too many output (%d). Only one is accepted.", name, t.Name, len(t.To))
+			return diagnostic("The marking store of workflow \"%s\" cannot store many places. But the transition \"%s\" has too many output (%d). Only one is accepted.", name, t.Name, len(t.To))
 		}
 		for _, a := range t.From {
 			if a.Weight > 1 {
-				return fmt.Errorf("The marking store of workflow \"%s\" cannot store many places. But the transition \"%s\" has an arc from place \"%s\" with a weight of %d.", name, t.Name, a.Place, a.Weight)
+				return diagnostic("The marking store of workflow \"%s\" cannot store many places. But the transition \"%s\" has an arc from place \"%s\" with a weight of %d.", name, t.Name, a.Place, a.Weight)
 			}
 		}
 		for _, a := range t.To {
 			if a.Weight > 1 {
-				return fmt.Errorf("The marking store of workflow \"%s\" cannot store many places. But the transition \"%s\" has an arc to place \"%s\" with a weight of %d.", name, t.Name, a.Place, a.Weight)
+				return diagnostic("The marking store of workflow \"%s\" cannot store many places. But the transition \"%s\" has an arc to place \"%s\" with a weight of %d.", name, t.Name, a.Place, a.Weight)
 			}
 		}
 	}
 	if len(d.Initial) > 1 {
-		return fmt.Errorf("The marking store of workflow \"%s\" cannot store many places. But the definition has %d initial places. Only one is supported.", name, len(d.Initial))
+		return diagnostic("The marking store of workflow \"%s\" cannot store many places. But the definition has %d initial places. Only one is supported.", name, len(d.Initial))
 	}
 	return nil
 }
@@ -106,7 +106,7 @@ func (r *Registry) Get(v any, name string) (*Workflow, error) {
 	ws := r.matches(v, name, false)
 	switch len(ws) {
 	case 0:
-		return nil, fmt.Errorf("Unable to find a workflow for class \"%T\".", v)
+		return nil, diagnostic("Unable to find a workflow for class \"%T\".", v)
 	case 1:
 		return ws[0], nil
 	}
@@ -114,7 +114,7 @@ func (r *Registry) Get(v any, name string) (*Workflow, error) {
 	for _, w := range ws {
 		names = append(names, w.Name)
 	}
-	return nil, fmt.Errorf("Too many workflows (%s) match this subject (%T); set a different name on each and use the second (name) argument of this method.", strings.Join(names, ", "), v)
+	return nil, diagnostic("Too many workflows (%s) match this subject (%T); set a different name on each and use the second (name) argument of this method.", strings.Join(names, ", "), v)
 }
 
 // Audit logs global leave, transition and enter events.

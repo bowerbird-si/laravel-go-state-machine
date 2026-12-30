@@ -79,6 +79,9 @@ See the [guide](https://github.com/bowerbird-si/laravel-go-state-machine/blob/ma
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`laravel-rust-state-machine`](https://github.com/bowerbird-si/laravel-rust-state-machine): the Rust version of this package.
 <!-- /kit:related -->
 
 ## Contributing

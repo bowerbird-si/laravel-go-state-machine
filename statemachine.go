@@ -102,10 +102,10 @@ func (d Definition) Build() (Definition, error) {
 		for _, side := range [][]Arc{t.From, t.To} {
 			for _, a := range side {
 				if a.Weight < 1 {
-					return d, fmt.Errorf("The weight must be greater than 0, %d given.", a.Weight)
+					return d, diagnostic("The weight must be greater than 0, %d given.", a.Weight)
 				}
 				if a.Place == "" {
-					return d, errors.New("The place name cannot be empty.")
+					return d, diagnostic("The place name cannot be empty.")
 				}
 				add(a.Place)
 			}
@@ -116,7 +116,7 @@ func (d Definition) Build() (Definition, error) {
 	}
 	for _, s := range d.Initial {
 		if !d.known[s] {
-			return d, fmt.Errorf("Place \"%s\" cannot be the initial place as it does not exist.", s)
+			return d, diagnostic("Place \"%s\" cannot be the initial place as it does not exist.", s)
 		}
 	}
 	return d, nil
@@ -135,7 +135,7 @@ type Marking struct {
 // Mark adds positive tokens, for example m.Mark("draft",1).
 func (m *Marking) Mark(p string, n int64) error {
 	if n < 1 {
-		return fmt.Errorf("The number of tokens must be greater than 0, \"%d\" given.", n)
+		return diagnostic("The number of tokens must be greater than 0, \"%d\" given.", n)
 	}
 	if m.Places == nil {
 		m.Places = map[string]int64{}
@@ -153,14 +153,14 @@ func (m *Marking) Mark(p string, n int64) error {
 // Unmark removes tokens and drops an empty place.
 func (m *Marking) Unmark(p string, n int64) error {
 	if n < 1 {
-		return fmt.Errorf("The number of tokens must be greater than 0, \"%d\" given.", n)
+		return diagnostic("The number of tokens must be greater than 0, \"%d\" given.", n)
 	}
 	v := m.Places[p]
 	if v == 0 {
-		return fmt.Errorf("The place \"%s\" is not marked.", p)
+		return diagnostic("The place \"%s\" is not marked.", p)
 	}
 	if v < n {
-		return fmt.Errorf("The place \"%s\" could not contain a negative token number: \"%d\" (initial) - \"%d\" (nbToken) = \"%d\".", p, v, n, v-n)
+		return diagnostic("The place \"%s\" could not contain a negative token number: \"%d\" (initial) - \"%d\" (nbToken) = \"%d\".", p, v, n, v-n)
 	}
 	if v == n {
 		delete(m.Places, p)
@@ -296,11 +296,11 @@ func New(d Definition, name string, dispatch Dispatcher, events []string) (*Work
 	}
 	for _, v := range events {
 		if strings.HasPrefix(v, "!") != strings.HasPrefix(events[0], "!") {
-			return nil, fmt.Errorf("Cannot mix allow-list and block-list entries in $eventsToDispatch for workflow \"%s\": every entry must start with \"!\" (block-list mode) or none of them must (allow-list mode).", name)
+			return nil, diagnostic("Cannot mix allow-list and block-list entries in $eventsToDispatch for workflow \"%s\": every entry must start with \"!\" (block-list mode) or none of them must (allow-list mode).", name)
 		}
 	}
 	if slices.Contains(events, "!workflow.guard") {
-		return nil, fmt.Errorf("The \"workflow.guard\" event cannot be disabled in $eventsToDispatch for workflow \"%s\": it is always dispatched.", name)
+		return nil, diagnostic("The \"workflow.guard\" event cannot be disabled in $eventsToDispatch for workflow \"%s\": it is always dispatched.", name)
 	}
 	return &Workflow{d, name, dispatch, slices.Clone(events)}, nil
 }
@@ -369,7 +369,7 @@ func (w *Workflow) GetMarking(s Store, c Context) (Marking, error) {
 	}
 	if len(m.Places) == 0 {
 		if len(w.Definition.Initial) == 0 {
-			return m, fmt.Errorf("The Marking is empty and there is no initial place for workflow \"%s\".", w.Name)
+			return m, diagnostic("The Marking is empty and there is no initial place for workflow \"%s\".", w.Name)
 		}
 		for _, p := range w.Definition.Initial {
 			if err = m.Mark(p, 1); err != nil {
@@ -395,7 +395,7 @@ func (w *Workflow) GetMarking(s Store, c Context) (Marking, error) {
 			return m, errors.New(msg)
 		}
 		if n < 1 {
-			return m, fmt.Errorf("The number of tokens must be greater than 0, \"%d\" given.", n)
+			return m, diagnostic("The number of tokens must be greater than 0, \"%d\" given.", n)
 		}
 	}
 	return m, nil
@@ -556,7 +556,7 @@ func NewStateMachine(d Definition, name string, dispatch Dispatcher, events []st
 func EventName(kind, workflow, detail string) (string, error) {
 	if workflow == "" {
 		if detail != "" {
-			return "", errors.New("Missing workflow name.")
+			return "", diagnostic("Missing workflow name.")
 		}
 		return "workflow." + kind, nil
 	}
@@ -630,4 +630,14 @@ func (d Definition) checkSize() error {
 		}
 	}
 	return nil
+}
+
+// Diagnostic preserves the wording of a Symfony exception.
+type Diagnostic string
+
+// Error returns the complete upstream message.
+func (d Diagnostic) Error() string { return string(d) }
+
+func diagnostic(format string, values ...any) error {
+	return Diagnostic(fmt.Sprintf(format, values...))
 }

@@ -31,7 +31,7 @@ func (d Definition) Dump(format string, m Marking, o DumpOptions) (string, error
 			o.Direction = "LR"
 		}
 		if !slices.Contains([]string{"TB", "TD", "BT", "RL", "LR"}, o.Direction) {
-			return "", fmt.Errorf("Direction \"%s\" is not valid, valid directions are: \"TB, TD, BT, RL, LR\".", o.Direction)
+			return "", diagnostic("Direction \"%s\" is not valid, valid directions are: \"TB, TD, BT, RL, LR\".", o.Direction)
 		}
 		return d.mermaid(m, o), nil
 	case "plantuml":
