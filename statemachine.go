@@ -73,7 +73,6 @@ func (b *Builder) Clear() *Builder { *b = Builder{}; return b }
 // Build infers missing places and defaults to the first place.
 func (d Definition) Build() (Definition, error) {
 	p := d.Places
-	d.Places = nil
 	d.known = map[string]bool{}
 	add := func(s string) {
 		if !d.known[s] {
@@ -87,6 +86,7 @@ func (d Definition) Build() (Definition, error) {
 	if err := d.checkSize(); err != nil {
 		return d, err
 	}
+	d.Places = nil
 	for _, s := range p {
 		add(s)
 	}
