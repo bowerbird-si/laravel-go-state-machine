@@ -170,6 +170,24 @@ func (m *Marking) Unmark(p string, n int64) error {
 	}
 	return nil
 }
+
+// marked lists the places in marking order, then any set directly in Places.
+func (m Marking) marked() []string {
+	out := slices.DeleteFunc(slices.Clone(m.order), func(p string) bool { _, ok := m.Places[p]; return !ok })
+	if len(out) == len(m.Places) {
+		return out
+	}
+	seen := map[string]bool{}
+	for _, p := range out {
+		seen[p] = true
+	}
+	for _, p := range slices.Sorted(maps.Keys(m.Places)) {
+		if !seen[p] {
+			out = append(out, p)
+		}
+	}
+	return out
+}
 func (m Marking) copy() Marking {
 	return Marking{maps.Clone(m.Places), maps.Clone(m.Context), slices.Clone(m.order)}
 }
@@ -205,13 +223,8 @@ func (s *State) Load() (Marking, error) {
 // Save selects the first marked place.
 func (s *State) Save(m Marking, _ Context) error {
 	*s = ""
-	if len(m.order) > 0 {
-		*s = State(m.order[0])
-	} else {
-		for p := range m.Places {
-			*s = State(p)
-			break
-		}
+	if p := m.marked(); len(p) > 0 {
+		*s = State(p[0])
 	}
 	return nil
 }
@@ -386,7 +399,8 @@ func (w *Workflow) GetMarking(s Store, c Context) (Marking, error) {
 			return m, err
 		}
 	}
-	for p, n := range m.Places {
+	for _, p := range m.marked() {
+		n := m.Places[p]
 		if !w.Definition.known[p] {
 			msg := fmt.Sprintf("Place \"%s\" is not valid for workflow \"%s\".", p, w.Name)
 			if len(w.Definition.Places) == 0 {

@@ -75,7 +75,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-go-state-machine/blob/ma
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-10 tests · 8 PHP fixtures (counted by `kit readme`)
+11 tests · 8 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
